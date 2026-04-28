@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF6B6B"/>
+      <stop offset="100%" stop-color="#4ECDC4"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded square background -->
+  <rect width="32" height="32" rx="8" fill="url(#bg)"/>
+  <!-- Moon icon (crescent) centered -->
+  <path
+    d="M20 16.5C20 19.814 17.314 22.5 14 22.5C11.9 22.5 10.05 21.45 9 19.85C9.5 19.95 10.0 20 10.5 20C14.09 20 17 17.09 17 13.5C17 12.5 16.77 11.55 16.36 10.7C18.48 11.65 20 13.91 20 16.5Z"
+    fill="white"
+    stroke="white"
+    stroke-width="0.5"
+    stroke-linejoin="round"
+  />
+</svg>

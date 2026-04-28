@@ -1,16 +1,236 @@
-# React + Vite
+# 🌙 MyLullaby
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**MyLullaby** is an AI-powered emotional wellness, meditation, and sleep assistant platform designed to bring peace to your nights and clarity to your days. From generating magical bedtime stories to providing face-to-face video therapy, MyLullaby is your personal companion for mental health and relaxation.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🌟 Uniqueness & Value Proposition
+Unlike traditional sleep and meditation apps that rely on pre-recorded static audio tracks, **MyLullaby is entirely generative, dynamic, and hyper-personalized**:
 
-## React Compiler
+1. **Infinite Personalization**: Every lullaby and bedtime story is generated uniquely based on user mood, prompt, and preference using Gemini 2.5 and immediately synthesized into high-quality, emotive speech via Google Cloud TTS. No two stories are ever the same.
+2. **Face-to-Face AI Therapy**: Moving beyond text-based therapy bots, MyLullaby integrates real-time video replicas via the **Tavus API**. Users can experience face-to-face therapeutic conversations with AI avatars that speak natively in over 15 different languages, providing a deeply humanizing experience for emotional wellness.
+3. **Adaptive Memory System**: Luna, the onboard AI assistant, possesses a context-aware memory toggle. Users can choose to let Luna remember their past emotional states for continuous support, or toggle memory off for a completely private, isolated venting session.
+4. **Gamified Token Economy**: A tiered subscription system securely managed via Razorpay automatically allocates and refreshes "Story Tokens" and "Therapist Minutes", balancing platform accessibility with API cost management seamlessly.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🔄 User Flow Diagram
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```mermaid
+graph TD
+    A[Landing Page / Home] --> B{Authenticated?}
+    B -- No --> C[Login / Register Modal]
+    B -- Yes --> D[User Dashboard]
+    
+    C --> D
+    
+    D --> E[AI Generator]
+    D --> F[AI Therapist]
+    D --> G[Luna Chatbot]
+    D --> H[Content Library]
+    
+    E -->|Uses Tokens| E1[Generate Story/Lullaby via Gemini + GCP TTS]
+    E1 --> E2[Save to Cloud or Publish]
+    
+    F -->|Checks Plan| F1{Plan Tier}
+    F1 -- Free --> F2[Redirect to Pricing]
+    F1 -- Dreamy Nights --> F3[Load 5 Languages]
+    F1 -- Deep Sleep --> F4[Load 15 Languages]
+    F3 --> F5[Initiate Tavus Video Session]
+    F4 --> F5
+    
+    G --> G1[Toggle Memory On/Off]
+    G1 --> G2[Chat with Contextual AI]
+    
+    H --> H1[Modern Audio Player]
+    H --> H2[Manage Favorites]
+```
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+graph LR
+    subgraph Client [Frontend - React/Vite]
+        UI[UI Components]
+        State[Context API / Hooks]
+        Router[React Router]
+    end
+
+    subgraph Firebase Services [Backend as a Service]
+        Auth[Firebase Authentication]
+        DB[(Firestore Database)]
+        Storage[Firebase Cloud Storage]
+    end
+
+    subgraph External APIs [AI & Payments]
+        Gemini[Google Gemini 2.5]
+        TTS[Google Cloud TTS]
+        Tavus[Tavus Real-Time Video]
+        Razorpay[Razorpay Gateway]
+    end
+
+    UI <--> State
+    State <--> Router
+    
+    State <-->|Login / Sign Up| Auth
+    State <-->|Read/Write User Data| DB
+    State <-->|Save/Fetch Audio| Storage
+    
+    State <-->|Generate Text| Gemini
+    State <-->|Synthesize Speech| TTS
+    State <-->|Face-to-Face Therapy| Tavus
+    State <-->|Process Subscriptions| Razorpay
+```
+
+---
+
+## 🛠️ Detailed Technology Stack
+
+### Frontend Architecture
+- **React.js 19**: Core UI framework for building reactive components.
+- **Vite**: Ultra-fast build tool and development server.
+- **Tailwind CSS**: Utility-first CSS framework used for all responsive styling and glassmorphism UI design.
+- **Framer Motion**: Animation library powering smooth page transitions, modal pop-ins, and interactive hover effects.
+- **Lucide React**: Beautiful, consistent SVG iconography.
+- **React Router DOM**: Client-side routing for seamless single-page application navigation.
+
+### Backend & Infrastructure
+- **Firebase Authentication**: Handles secure Email/Password and Google OAuth login.
+- **Firestore Database**: NoSQL cloud database storing user profiles, subscription states, token limits, generated stories, and therapy session histories.
+- **Firebase Storage**: Cloud buckets for hosting synthesized `.mp3` audio files generated by the application.
+- **Firebase Hosting**: High-performance global CDN delivery for the production build.
+
+### APIs & Microservices
+- **Google Gemini 2.5 (Flash & Flash-Lite)**: Powers the dynamic generation of bedtime stories and the conversational logic behind Luna the Chatbot.
+- **Google Cloud Text-to-Speech (TTS)**: Converts Gemini's text outputs into soothing, natural-sounding audio narratives.
+- **Tavus API**: Cutting-edge video AI used to spawn interactive, real-time therapy replicas that speak natively across multiple languages.
+- **Razorpay**: Handles all secure payment gateways, top-ups, and subscription tiering.
+
+---
+
+## 📂 Project Structure Tree
+
+```text
+MyLullaby/
+├── public/                 # Static assets (logos, favicons)
+├── src/                    # Primary Application Source Code
+│   ├── components/         # Reusable UI Blocks
+│   │   ├── ErrorBoundary.jsx   # Error catching wrappers
+│   │   ├── ModernAudioPlayer.jsx # Custom audio waveform player
+│   │   └── Sidebar.jsx         # Fixed global navigation sidebar
+│   ├── contexts/           # Global State Management
+│   │   └── ChatContext.jsx     # Preserves Luna chatbot memory state
+│   ├── firebase/           # Database & Auth Configurations
+│   │   └── config.js           # Firebase app initialization
+│   ├── pages/              # Application Routes
+│   │   ├── Account.jsx         # User dashboard & login
+│   │   ├── AIChatbot.jsx       # Luna chat interface
+│   │   ├── AIGenerator.jsx     # Story/Lullaby creation
+│   │   ├── AITherapist.jsx     # Video therapy sessions
+│   │   ├── ContentLibrary.jsx  # Global and private story feed
+│   │   ├── Home.jsx            # Landing page
+│   │   ├── Pricing.jsx         # Subscription tiers & Razorpay
+│   │   ├── PrivacyPolicy.jsx   # Legal documentation
+│   │   └── Terms.jsx           # Terms of service & feedback modal
+│   ├── services/           # External API Logic
+│   │   ├── sessionHistory.ts   # Firestore interaction for therapy tracking
+│   │   └── tavus.ts            # WebRTC and REST logic for Tavus avatars
+│   ├── App.jsx             # Root layout and Router configuration
+│   ├── index.css           # Global Tailwind imports and base styles
+│   └── main.jsx            # React DOM rendering entry point
+├── .env                    # Environment variables (Ignored in Git)
+├── eslint.config.js        # Linter configuration
+├── tailwind.config.js      # Custom theme, colors, and animations
+└── vite.config.js          # Bundler and deployment configuration
+```
+
+---
+
+## ✨ Core Features Explained
+
+### 📖 AI Story & Lullaby Generator
+- Automatically calculates and deducts **Story Tokens** from the user's account.
+- Provides public/private toggling so users can share their creations with the MyLullaby community.
+
+### 🧠 AI Therapist (Face-to-Face Video)
+- **Base Plan**: Locked (0 Therapist Minutes).
+- **Dreamy Nights**: Access to English, Hindi, French, German, and Spanish.
+- **Deep Sleep**: Unlimited access to all 15 supported languages.
+- Sessions are accurately timed, logged to Firebase, and deducted from the user's monthly minute allotment.
+
+### 👑 Tiered Subscription System
+- Subscriptions automatically enforce a 30-day lifecycle.
+- Users are seamlessly downgraded to the free tier upon expiry.
+- Free tier accounts are automatically refreshed to a baseline of 10 Story Tokens every 30 days upon login.
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+Make sure you have [Node.js](https://nodejs.org/) installed on your machine.
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/netxspider/MyLullaby.git
+cd MyLullaby
+```
+
+### 2. Install dependencies
+```bash
+npm install
+```
+
+### 3. Environment Variables
+Create a `.env` file in the root directory and add your specific API keys:
+
+```env
+VITE_GEMINI_API_KEY=your_gemini_key
+VITE_GCP_TTS_API_KEY=your_google_cloud_tts_key
+
+# Firebase Configuration
+VITE_FIREBASE_API_KEY=your_firebase_key
+VITE_FIREBASE_AUTH_DOMAIN=your_firebase_domain
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_STORAGE_BUCKET=your_storage_bucket
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+VITE_FIREBASE_APP_ID=your_app_id
+VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id
+
+# Razorpay Configuration
+VITE_RAZORPAY_KEY=your_razorpay_test_key
+
+# Tavus AI Configuration
+VITE_TAVUS_API_KEY=your_tavus_api_key
+```
+
+### 4. Run the Development Server
+```bash
+npm run dev
+```
+Open your browser and navigate to `http://localhost:5173` to experience MyLullaby.
+
+---
+
+## 📦 Deployment to Firebase
+
+MyLullaby is built as a Single Page Application (SPA) using Vite, meaning it requires rewrite rules to ensure React Router handles navigation properly in production.
+
+1. Install Firebase tools: `npm install -g firebase-tools`
+2. Login to your account: `firebase login`
+3. Initialize the project: `firebase init hosting` 
+   - Set the public directory to `dist`
+   - Configure as a single-page app (rewrite all URLs to `/index.html`): `Yes`
+4. Build the project: `npm run build`
+5. Deploy: `firebase deploy --only hosting`
+
+---
+
+## 🔒 Privacy & Security
+
+MyLullaby handles emotional and sensitive data, meaning privacy is woven into the architecture:
+- **Authentication**: All users are secured behind Firebase Authentication.
+- **Database Rules**: Firestore rules enforce that users can only read/write to their specific `uid` documents. Private stories are entirely hidden from query calls originating from other users.
+- **No Long-Term AI Memory Storage**: If the user toggles Luna's memory off, the context is entirely ephemeral and exists only locally inside the React state until the window is closed.
